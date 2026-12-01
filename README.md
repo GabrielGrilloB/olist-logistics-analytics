@@ -8,7 +8,7 @@ Identificar segmentos que devem ser priorizados em uma investigação operaciona
 
 ## Status
 
-Auditoria dos nove CSVs e primeira tabela analítica por pedido concluídas e validadas. O dashboard, a análise aprofundada e a implantação AWS são etapas futuras. Os dados da Olist são históricos e as cargas incrementais serão demonstradas por simulação documentada.
+Auditoria dos nove CSVs, tabela analítica por pedido e primeira análise exploratória concluídas e validadas. O notebook executado apresenta atrasos por mês e UF, cobertura das avaliações e comparação descritiva das notas. O dashboard e a implantação AWS são etapas futuras. Os dados da Olist são históricos e as cargas incrementais serão demonstradas por simulação documentada.
 
 ## Tecnologias
 
@@ -53,7 +53,7 @@ Fonte original de Olist e colaboradores, Brazilian E-Commerce Public Dataset by 
 ## Próximas entregas
 
 1. Reconciliar indicadores no Excel e no Power BI.
-2. Investigar atrasos por mês e UF e cobertura das avaliações.
+2. Aprofundar a investigação dos segmentos prioritários com itens e vendedores.
 3. Demonstrar cargas incrementais mensais.
 4. Documentar os resultados e, se elegível, executar a demonstração AWS gratuita.
 
@@ -74,3 +74,19 @@ Primeiro resultado histórico com as regras documentadas: 99.441 pedidos preserv
 ## Custo
 
 A execução local usa ferramentas já disponíveis no computador. A licença do Excel deve estar válida. A demonstração na AWS exige verificação prévia do plano gratuito e dos serviços disponíveis na conta. A publicação inicial do portfólio pode usar o GitHub e imagens do Power BI Desktop.
+
+## Análise exploratória guiada
+
+Abra [o notebook executado](notebooks/01_delivery_exploration.ipynb) para acompanhar código, explicações e tabelas. Os [achados e limites](docs/exploration_findings.md) apresentam o primeiro diagnóstico operacional.
+
+```powershell
+conda activate portfolio-dados
+python src/run_exploration.py
+python -m pytest tests -q
+```
+
+O notebook lê a versão auditada em modo somente leitura e cria views temporárias a partir de `sql/explore_deliveries.sql`. As verificações comparam os agrupamentos SQL com pandas. O script de execução salva o notebook depois que todas as células terminam com sucesso.
+
+Os CSVs agregados ficam em `data/processed/exploration`, junto do manifesto que identifica a versão da fonte, o SQL e as bibliotecas. Para estudar interativamente, selecione `Python (portfolio-dados)` no VS Code e execute as células com Shift + Enter. Reexecutar é opcional para acompanhar a análise já realizada.
+
+![Evolução mensal, volume por UF e avaliações por faixa de atraso](docs/images/delivery_exploration.png)
