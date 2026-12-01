@@ -8,7 +8,7 @@ Identificar segmentos que devem ser priorizados em uma investigação operaciona
 
 ## Status
 
-Auditoria dos nove CSVs, tabela analítica por pedido e primeira análise exploratória concluídas e validadas. O notebook executado apresenta atrasos por mês e UF, cobertura das avaliações e comparação descritiva das notas. O dashboard e a implantação AWS são etapas futuras. Os dados da Olist são históricos e as cargas incrementais serão demonstradas por simulação documentada.
+Auditoria dos nove CSVs, tabela analítica por pedido, primeira análise exploratória e reconciliação no Excel concluídas e validadas. O notebook executado apresenta atrasos por mês e UF, cobertura das avaliações e comparação descritiva das notas. A planilha recalcula os indicadores com fórmulas nativas e compara os resultados com SQL. O dashboard e a implantação AWS são etapas futuras. Os dados da Olist são históricos e as cargas incrementais serão demonstradas por simulação documentada.
 
 ## Tecnologias
 
@@ -52,7 +52,7 @@ Fonte original de Olist e colaboradores, Brazilian E-Commerce Public Dataset by 
 
 ## Próximas entregas
 
-1. Reconciliar indicadores no Excel e no Power BI.
+1. Construir o modelo semântico e reconciliar os indicadores no Power BI.
 2. Aprofundar a investigação dos segmentos prioritários com itens e vendedores.
 3. Demonstrar cargas incrementais mensais.
 4. Documentar os resultados e, se elegível, executar a demonstração AWS gratuita.
@@ -90,3 +90,13 @@ O notebook lê a versão auditada em modo somente leitura e cria views temporár
 Os CSVs agregados ficam em `data/processed/exploration`, junto do manifesto que identifica a versão da fonte, o SQL e as bibliotecas. Para estudar interativamente, selecione `Python (portfolio-dados)` no VS Code e execute as células com Shift + Enter. Reexecutar é opcional para acompanhar a análise já realizada.
 
 ![Evolução mensal, volume por UF e avaliações por faixa de atraso](docs/images/delivery_exploration.png)
+
+## Reconciliação no Excel
+
+Baixe [a planilha com fórmulas](excel/reconciliacao-olist.xlsx) e acompanhe o [roteiro de leitura e atualização](docs/excel_reconciliation.md). Ela reúne os cálculos por mês e UF, as avaliações e 202 comparações com referências SQL.
+
+```powershell
+python src/export_excel_inputs.py
+```
+
+Esse comando exporta as contagens agregadas e as referências para conferência. A planilha entregue é uma fotografia editável da versão auditada, sem conexão automática. O guia explica como substituir as entradas e quando estender as fórmulas. Nenhum identificador de pedido é incorporado ao arquivo público.
