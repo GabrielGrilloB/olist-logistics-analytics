@@ -1,0 +1,71 @@
+// Consulta de validação. As medidas DEFINE existem apenas durante esta consulta.
+// Criar as medidas persistentes no modelo antes de conectar os visuais.
+// Validação no motor DAX permanece pendente até o acesso ao Power BI.
+DEFINE
+    MEASURE 'FatoPedidos'[Pedidos] =
+        COALESCE(COUNTROWS('FatoPedidos'), 0)
+
+    MEASURE 'FatoPedidos'[Entregas elegíveis] =
+        CALCULATE([Pedidos], KEEPFILTERS('FatoPedidos'[Elegivel] = 1))
+
+    MEASURE 'FatoPedidos'[Pedidos atrasados] =
+        CALCULATE([Entregas elegíveis], KEEPFILTERS('FatoPedidos'[Atrasado] = 1))
+
+    MEASURE 'FatoPedidos'[Taxa de atraso] =
+        DIVIDE([Pedidos atrasados], [Entregas elegíveis])
+
+    MEASURE 'FatoPedidos'[Pedidos avaliados] =
+        CALCULATE([Entregas elegíveis], KEEPFILTERS('FatoPedidos'[AvaliacaoValida] = 1))
+
+    MEASURE 'FatoPedidos'[Notas baixas] =
+        CALCULATE([Pedidos avaliados], KEEPFILTERS('FatoPedidos'[NotaBaixa] = 1))
+
+    MEASURE 'FatoPedidos'[Cobertura de avaliações] =
+        DIVIDE([Pedidos avaliados], [Entregas elegíveis])
+
+    MEASURE 'FatoPedidos'[% notas baixas] =
+        DIVIDE([Notas baixas], [Pedidos avaliados])
+
+    MEASURE 'FatoPedidos'[Avaliados pontuais] =
+        CALCULATE([Pedidos avaliados], KEEPFILTERS('FatoPedidos'[Atrasado] = 0))
+
+    MEASURE 'FatoPedidos'[Avaliados atrasados] =
+        CALCULATE([Pedidos avaliados], KEEPFILTERS('FatoPedidos'[Atrasado] = 1))
+
+    MEASURE 'FatoPedidos'[% notas baixas pontuais] =
+        CALCULATE([% notas baixas], KEEPFILTERS('FatoPedidos'[Atrasado] = 0))
+
+    MEASURE 'FatoPedidos'[% notas baixas atrasados] =
+        CALCULATE([% notas baixas], KEEPFILTERS('FatoPedidos'[Atrasado] = 1))
+
+    MEASURE 'FatoPedidos'[Mediana de dias de atraso] =
+        CALCULATE(
+            MEDIAN('FatoPedidos'[DiasAtraso]),
+            KEEPFILTERS('FatoPedidos'[Elegivel] = 1),
+            KEEPFILTERS('FatoPedidos'[Atrasado] = 1)
+        )
+
+    MEASURE 'FatoPedidos'[P90 de dias de atraso] =
+        CALCULATE(
+            PERCENTILE.INC('FatoPedidos'[DiasAtraso], 0.9),
+            KEEPFILTERS('FatoPedidos'[Elegivel] = 1),
+            KEEPFILTERS('FatoPedidos'[Atrasado] = 1)
+        )
+
+EVALUATE
+    ROW(
+        "Pedidos", [Pedidos],
+        "Elegiveis", [Entregas elegíveis],
+        "Atrasados", [Pedidos atrasados],
+        "TaxaAtraso", [Taxa de atraso],
+        "Avaliados", [Pedidos avaliados],
+        "NotasBaixas", [Notas baixas],
+        "Cobertura", [Cobertura de avaliações],
+        "TaxaNotasBaixas", [% notas baixas],
+        "AvaliadosPontuais", [Avaliados pontuais],
+        "AvaliadosAtrasados", [Avaliados atrasados],
+        "TaxaNotasBaixasPontuais", [% notas baixas pontuais],
+        "TaxaNotasBaixasAtrasados", [% notas baixas atrasados],
+        "MedianaDiasAtraso", [Mediana de dias de atraso],
+        "P90DiasAtraso", [P90 de dias de atraso]
+    )

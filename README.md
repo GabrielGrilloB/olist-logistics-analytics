@@ -100,3 +100,13 @@ python src/export_excel_inputs.py
 ```
 
 Esse comando exporta as contagens agregadas e as referências para conferência. A planilha entregue é uma fotografia editável da versão auditada, sem conexão automática. O guia explica como substituir as entradas e quando estender as fórmulas. Nenhum identificador de pedido é incorporado ao arquivo público.
+
+## Preparação do Power BI
+
+O [modelo e roteiro Power BI](dashboards/powerbi/README.md) descrevem as cinco tabelas, relacionamentos, 14 definições de medidas DAX e três páginas planejadas. As fontes locais são geradas com o comando abaixo.
+
+```powershell
+python src/export_powerbi_model.py
+```
+
+A exportação preserva uma linha por pedido e inclui referências por mês e UF para conferência. A importação, a execução DAX e a construção do relatório no serviço aguardam autenticação na conta escolhida pelo usuário.
