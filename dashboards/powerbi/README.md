@@ -1,6 +1,6 @@
 # Modelo e relatório Power BI
 
-As fontes locais, o desenho do modelo e as definições DAX estão preparados. A importação, a criação das medidas persistentes, a execução DAX e a montagem do relatório no serviço permanecem pendentes de autenticação na conta escolhida pelo usuário. Este diretório contém a preparação do projeto.
+As cinco tabelas foram importadas no Power BI Service e as 14 medidas foram criadas no modelo. Uma consulta DAX confirmou as contagens do recorte, a mediana e o P90. O relatório foi salvo como estrutura inicial, ainda sem visuais. Relacionamentos, ordenação, conferência dos filtros e montagem das três páginas permanecem em andamento. O [registro da construção](../../docs/powerbi_build_log.md) distingue o que foi observado das etapas pendentes.
 
 ## Fontes e reprodução
 
@@ -9,7 +9,7 @@ conda activate portfolio-dados
 python src/export_powerbi_model.py
 ```
 
-O exportador abre a versão auditada em modo somente leitura. O arquivo `data/processed/powerbi/current.json` aponta para a exportação aprovada, com cinco CSVs, o manifesto e os resultados esperados para conferência. Os dados ficam fora do GitHub e podem ser enviados ao serviço pela interface autorizada depois do login.
+O exportador abre a versão auditada em modo somente leitura. O arquivo `data/processed/powerbi/current.json` aponta para a exportação aprovada, com cinco CSVs, o manifesto e os resultados esperados para conferência. Os dados ficam fora do GitHub. Na construção pelo navegador, FatoPedidos.csv foi enviado pela interface de importação e as dimensões foram geradas em Power Query. Os [modelos de consultas M](powerquery/README.md) reproduzem essas transformações com o endereço da fonte a configurar.
 
 | Tabela | Granularidade | Linhas |
 |---|---|---:|
@@ -31,7 +31,7 @@ flowchart LR
     Faixa[DimFaixa.FaixaID] -->|FaixaID| Pedidos
 ```
 
-As quatro relações são de um para muitos, com filtros da dimensão para a fato. Antes da exportação, o código verifica unicidade e ausência de chaves vazias nas dimensões, correspondência de todas as chaves da fato e unicidade dos pedidos. Essa separação permite filtrar e agrupar pelas dimensões e resumir os pedidos na fato. [Orientação da Microsoft para modelo estrela](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)
+O desenho requer quatro relações de um para muitos, com filtros da dimensão para a fato. A inspeção final das relações no serviço ainda está pendente; o calendário precisa ser ligado à data da compra. Antes da exportação, o código verifica unicidade e ausência de chaves vazias nas dimensões, correspondência de todas as chaves da fato e unicidade dos pedidos. Essa separação permite filtrar e agrupar pelas dimensões e resumir os pedidos na fato. [Orientação da Microsoft para modelo estrela](https://learn.microsoft.com/en-us/power-bi/guidance/star-schema)
 
 ## Tipos e ordenação
 
@@ -43,13 +43,13 @@ As quatro relações são de um para muitos, com filtros da dimensão para a fat
 
 ## Medidas DAX
 
-`measures.dax` é uma consulta de validação com 14 medidas e uma linha de resultados. `DEFINE MEASURE` cria medidas temporárias para essa consulta. A criação das medidas permanentes no modelo é uma etapa separada da montagem no Power BI.
+`measures.dax` é uma consulta de validação com 14 medidas e uma linha de resultados. `DEFINE MEASURE` cria medidas temporárias para essa consulta. Na construção realizada, a opção **Atualizar o modelo com alterações (14)** gravou as medidas permanentes. Depois, [measures.tmdl](measures.tmdl) aplicou os formatos de números, percentuais e dias pela exibição TMDL. Esse script substitui as definições das 14 medidas listadas no modelo aberto; confira o destino antes de reaplicá-lo. Ele não contém as tabelas, os dados ou os visuais.
 
 A taxa de atraso divide pedidos atrasados por entregas elegíveis. Notas baixas usa avaliações 1 ou 2 e seu percentual considera somente avaliações válidas entre pedidos elegíveis. Os filtros de elegibilidade usam KEEPFILTERS para intersectar a seleção corrente. DIVIDE deixa a taxa em branco quando o denominador é zero. [KEEPFILTERS](https://learn.microsoft.com/en-us/dax/keepfilters-function-dax), [DIVIDE](https://learn.microsoft.com/en-us/dax/divide-function-dax)
 
 Mediana e P90 usam somente os pedidos atrasados. P90 usa PERCENTILE.INC com 0,9 e corresponde ao percentil inclusivo, com interpolação. Não se deve somar percentis ou tirar a média das medianas dos estados. [PERCENTILE.INC](https://learn.microsoft.com/en-us/dax/percentile-inc-function-dax)
 
-Os resultados de referência foram calculados com pandas e comparados com as views SQL. A leitura de volta do CSV também foi conferida. Isso valida a exportação e os valores esperados. A execução dessas medidas no motor DAX ainda está pendente.
+Os resultados de referência foram calculados com pandas e comparados com as views SQL. A leitura de volta do CSV também foi conferida. Em 08/12/2026, a consulta foi executada com sucesso no motor DAX e retornou 14 colunas e uma linha. Sete contagens, a mediana e o P90 coincidiram com a referência. A grade apresentou as taxas arredondadas; sua comparação com precisão suficiente e a execução dos recortes continuam pendentes.
 
 | Medida de referência | Resultado no recorte |
 |---|---:|
@@ -93,4 +93,4 @@ O tema `theme.json` mantém as cores da análise exploratória. A aplicação do
 6. Construir e salvar o relatório com suas três páginas.
 7. Reabrir o relatório e testar filtros, interações, seleção vazia e legibilidade.
 
-A criação está direcionada ao Power BI no navegador. Login, verificação de conta e eventual MFA são feitos pelo usuário. Nenhuma assinatura, teste de licença ou mudança de capacidade foi iniciada. O relatório ainda não foi criado no serviço. Uma publicação pública exige uma decisão explícita sobre o resultado e sua audiência.
+A criação está direcionada ao Power BI no navegador. Login e conta gratuita foram verificados. O modelo e a estrutura inicial do relatório foram salvos no workspace pessoal. Nenhuma assinatura, teste de licença ou mudança de capacidade foi iniciada. A construção dos visuais foi interrompida pela perda da conexão de controle com o navegador e será retomada a partir dos objetos salvos. O relatório ainda não está concluído nem publicado para acesso público.

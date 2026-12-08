@@ -1,6 +1,6 @@
 // Consulta de validação. As medidas DEFINE existem apenas durante esta consulta.
-// Criar as medidas persistentes no modelo antes de conectar os visuais.
-// Validação no motor DAX permanece pendente até o acesso ao Power BI.
+// As 14 medidas também foram persistidas no modelo pelo editor do serviço.
+// Total executado em 08/12/2026. Recortes e precisão das taxas ainda em validação.
 DEFINE
     MEASURE 'FatoPedidos'[Pedidos] =
         COALESCE(COUNTROWS('FatoPedidos'), 0)

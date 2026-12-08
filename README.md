@@ -52,7 +52,7 @@ Fonte original de Olist e colaboradores, Brazilian E-Commerce Public Dataset by 
 
 ## Próximas entregas
 
-1. Construir o modelo semântico e reconciliar os indicadores no Power BI.
+1. Concluir os relacionamentos e a reconciliação por filtros, e montar as três páginas do Power BI.
 2. Aprofundar a investigação dos segmentos prioritários com itens e vendedores.
 3. Demonstrar cargas incrementais mensais.
 4. Documentar os resultados e, se elegível, executar a demonstração AWS gratuita.
@@ -101,12 +101,12 @@ python src/export_excel_inputs.py
 
 Esse comando exporta as contagens agregadas e as referências para conferência. A planilha entregue é uma fotografia editável da versão auditada, sem conexão automática. O guia explica como substituir as entradas e quando estender as fórmulas. Nenhum identificador de pedido é incorporado ao arquivo público.
 
-## Preparação do Power BI
+## Construção do Power BI
 
-O [modelo e roteiro Power BI](dashboards/powerbi/README.md) descrevem as cinco tabelas, relacionamentos, 14 definições de medidas DAX e três páginas planejadas. As fontes locais são geradas com o comando abaixo.
+O [modelo e roteiro Power BI](dashboards/powerbi/README.md) descrevem as cinco tabelas, relacionamentos, 14 medidas DAX e três páginas planejadas. As tabelas e medidas já foram criadas no serviço. A estrutura do relatório está salva e os visuais seguem em construção. As fontes locais são geradas com o comando abaixo.
 
 ```powershell
 python src/export_powerbi_model.py
 ```
 
-A exportação preserva uma linha por pedido e inclui referências por mês e UF para conferência. A importação, a execução DAX e a construção do relatório no serviço aguardam autenticação na conta escolhida pelo usuário.
+A exportação preserva uma linha por pedido e inclui referências por mês e UF para conferência. A primeira execução DAX confirmou as sete contagens, a mediana e o P90 do recorte. O [registro da construção](docs/powerbi_build_log.md) apresenta os resultados observados e o trabalho pendente.

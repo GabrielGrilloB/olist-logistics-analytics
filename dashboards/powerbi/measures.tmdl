@@ -1,0 +1,45 @@
+createOrReplace
+
+	ref table FatoPedidos
+
+		measure 'Pedidos' = COALESCE(COUNTROWS('FatoPedidos'), 0)
+			formatString: #,##0
+
+		measure 'Entregas elegíveis' = CALCULATE([Pedidos], KEEPFILTERS('FatoPedidos'[Elegivel] = 1))
+			formatString: #,##0
+
+		measure 'Pedidos atrasados' = CALCULATE([Entregas elegíveis], KEEPFILTERS('FatoPedidos'[Atrasado] = 1))
+			formatString: #,##0
+
+		measure 'Taxa de atraso' = DIVIDE([Pedidos atrasados], [Entregas elegíveis])
+			formatString: 0.00%
+
+		measure 'Pedidos avaliados' = CALCULATE([Entregas elegíveis], KEEPFILTERS('FatoPedidos'[AvaliacaoValida] = 1))
+			formatString: #,##0
+
+		measure 'Notas baixas' = CALCULATE([Pedidos avaliados], KEEPFILTERS('FatoPedidos'[NotaBaixa] = 1))
+			formatString: #,##0
+
+		measure 'Cobertura de avaliações' = DIVIDE([Pedidos avaliados], [Entregas elegíveis])
+			formatString: 0.00%
+
+		measure '% notas baixas' = DIVIDE([Notas baixas], [Pedidos avaliados])
+			formatString: 0.00%
+
+		measure 'Avaliados pontuais' = CALCULATE([Pedidos avaliados], KEEPFILTERS('FatoPedidos'[Atrasado] = 0))
+			formatString: #,##0
+
+		measure 'Avaliados atrasados' = CALCULATE([Pedidos avaliados], KEEPFILTERS('FatoPedidos'[Atrasado] = 1))
+			formatString: #,##0
+
+		measure '% notas baixas pontuais' = CALCULATE([% notas baixas], KEEPFILTERS('FatoPedidos'[Atrasado] = 0))
+			formatString: 0.00%
+
+		measure '% notas baixas atrasados' = CALCULATE([% notas baixas], KEEPFILTERS('FatoPedidos'[Atrasado] = 1))
+			formatString: 0.00%
+
+		measure 'Mediana de dias de atraso' = CALCULATE( MEDIAN('FatoPedidos'[DiasAtraso]), KEEPFILTERS('FatoPedidos'[Elegivel] = 1), KEEPFILTERS('FatoPedidos'[Atrasado] = 1) )
+			formatString: #,##0.0
+
+		measure 'P90 de dias de atraso' = CALCULATE( PERCENTILE.INC('FatoPedidos'[DiasAtraso], 0.9), KEEPFILTERS('FatoPedidos'[Elegivel] = 1), KEEPFILTERS('FatoPedidos'[Atrasado] = 1) )
+			formatString: #,##0.0
